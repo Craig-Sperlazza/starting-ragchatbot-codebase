@@ -245,6 +245,21 @@ header h1 {
     color: var(--text-secondary);
 }
 
+.source-item {
+    padding: 0.2rem 0;
+    line-height: 1.4;
+}
+
+.sources-content a {
+    color: #93c5fd;
+    text-decoration: none;
+}
+
+.sources-content a:hover {
+    color: #bfdbfe;
+    text-decoration: underline;
+}
+
 /* Markdown formatting styles */
 .message-content h1,
 .message-content h2,

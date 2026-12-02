@@ -122,10 +122,18 @@ function addMessage(content, type, sources = null, isWelcome = false) {
     let html = `<div class="message-content">${displayContent}</div>`;
     
     if (sources && sources.length > 0) {
+        // Each source is {text, link}: show only the text, link opens in a new tab
+        const sourceHtml = sources.map(s => {
+            const text = escapeHtml(s.text);
+            const inner = (s.link && /^https?:\/\//i.test(s.link))
+                ? `<a href="${encodeURI(s.link)}" target="_blank" rel="noopener noreferrer">${text}</a>`
+                : text;
+            return `<div class="source-item">${inner}</div>`;  // one source per line
+        }).join('');
         html += `
             <details class="sources-collapsible">
                 <summary class="sources-header">Sources</summary>
-                <div class="sources-content">${sources.join(', ')}</div>
+                <div class="sources-content">${sourceHtml}</div>
             </details>
         `;
     }
