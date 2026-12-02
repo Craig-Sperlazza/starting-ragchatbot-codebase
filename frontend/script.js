@@ -5,7 +5,7 @@ const API_URL = '/api';
 let currentSessionId = null;
 
 // DOM elements
-let chatMessages, chatInput, sendButton, totalCourses, courseTitles;
+let chatMessages, chatInput, sendButton, totalCourses, courseTitles, newChatButton;
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
@@ -15,7 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
     sendButton = document.getElementById('sendButton');
     totalCourses = document.getElementById('totalCourses');
     courseTitles = document.getElementById('courseTitles');
-    
+    newChatButton = document.getElementById('newChatButton');
+
     setupEventListeners();
     createNewSession();
     loadCourseStats();
@@ -28,7 +29,8 @@ function setupEventListeners() {
     chatInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') sendMessage();
     });
-    
+    newChatButton.addEventListener('click', startNewChat);
+
     
     // Suggested questions
     document.querySelectorAll('.suggested-item').forEach(button => {
@@ -50,6 +52,7 @@ async function sendMessage() {
     chatInput.value = '';
     chatInput.disabled = true;
     sendButton.disabled = true;
+    newChatButton.disabled = true;  // avoid a late response landing in a new chat
 
     // Add user message
     addMessage(query, 'user');
@@ -91,6 +94,7 @@ async function sendMessage() {
     } finally {
         chatInput.disabled = false;
         sendButton.disabled = false;
+        newChatButton.disabled = false;
         chatInput.focus();
     }
 }
@@ -153,6 +157,22 @@ function escapeHtml(text) {
 }
 
 // Removed removeMessage function - no longer needed since we handle loading differently
+
+// NEW CHAT: reset the UI at once, then delete the old session on the backend
+async function startNewChat() {
+    const oldSessionId = currentSessionId;
+    createNewSession();
+    chatInput.value = '';
+    chatInput.focus();
+
+    if (oldSessionId) {
+        try {
+            await fetch(`${API_URL}/session/${encodeURIComponent(oldSessionId)}`, { method: 'DELETE' });
+        } catch (error) {
+            console.warn('Could not delete old session:', error);
+        }
+    }
+}
 
 async function createNewSession() {
     currentSessionId = null;
